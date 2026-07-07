@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Thème Astral Premium</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+  <!-- jsPDF CDN -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    :root{
+      --ink:#0E0B1A;--deep:#160E2E;
+      --violet:#7B4FD4;--violet2:#a67de8;
+      --gold:#C9A84C;--gold2:#E2C97E;
+      --silver:#A8A0C2;--border:rgba(169,140,210,0.20);
+      --muted:rgba(255,255,255,0.45);--white:#F9F6FF;
+    }
+    html,body{min-height:100%;background:var(--ink);font-family:'Inter',sans-serif;color:var(--white);overflow-x:hidden}
+
+    body::before{content:'';position:fixed;inset:0;
+      background:radial-gradient(ellipse 65% 55% at 18% 12%,rgba(123,79,212,0.26) 0%,transparent 60%),
+                 radial-gradient(ellipse 50% 40% at 82% 88%,rgba(201,168,76,0.15) 0%,transparent 55%);
+      pointer-events:none;z-index:0}
+    body::after{content:'';position:fixed;inset:0;
+      background-image:radial-gradient(rgba(255,255,255,0.5) 1px,transparent 1px);
+      background-size:40px 40px;opacity:.055;pointer-events:none;z-index:0}
+
+    .page{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:2.5rem 1.5rem 5rem}
+
+    /* HEADER */
+    .header{text-align:center;margin-bottom:2.8rem}
+    .hicon{font-size:2.8rem;display:block;margin-bottom:.8rem;
+      filter:drop-shadow(0 0 18px rgba(201,168,76,.6));
+      animation:gpulse 4s ease-in-out infinite}
+    @keyframes gpulse{0%,100%{filter:drop-shadow(0 0 16px rgba(201,168,76,.5))}
+                      50%{filter:drop-shadow(0 0 34px rgba(201,168,76,.9))}}
+    .header h1{font-family:'Cormorant Garamond',serif;font-size:clamp(1.9rem,5vw,3rem);
+      font-weight:700;font-style:italic;
+      background:linear-gradient(110deg,var(--white) 0%,var(--gold2) 55%,var(--gold) 100%);
+      -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;line-height:1.1}
+    .header p{margin-top:.55rem;font-size:.75rem;font-weight:300;letter-spacing:.22em;
+      text-transform:uppercase;color:var(--silver)}
+    .hrule{width:70px;height:1px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:1rem auto 0}
+
+    /* CARD */
+    .card{background:rgba(22,14,46,.78);border:1px solid var(--border);border-radius:20px;
+      padding:2.2rem 2rem;backdrop-filter:blur(20px);
+      box-shadow:0 24px 70px rgba(0,0,0,.55),inset 0 1px 0 rgba(201,168,76,.09);
+      margin-bottom:1.4rem}
+
+    .sec{font-size:.65rem;font-weight:600;letter-spacing:.26em;text-transform:uppercase;
+      color:var(--gold);display:flex;align-items:center;gap:.7rem;margin-bottom:1.3rem}
+    .sec::after{content:'';flex:1;height:1px;background:var(--border)}
+
+    /* FIELDS */
+    .grid2{display:grid;grid-template-columns:1fr 1fr;gap:.9rem}
+    .field{display:flex;flex-direction:column;gap:.4rem}
+    .field label{font-size:.68rem;font-weight:500;letter-spacing:.15em;text-transform:uppercase;color:var(--silver)}
+    .field input{background:rgba(255,255,255,.05);border:1px solid rgba(169,140,210,.22);
+      border-radius:10px;padding:.7rem 1rem;font-family:'Cormorant Garamond',serif;
+      font-size:1.05rem;font-style:italic;color:var(--white);outline:none;
+      transition:border-color .2s,box-shadow .2s;width:100%}
+    .field input::placeholder{color:rgba(255,255,255,.22)}
+    .field input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,168,76,.13)}
+    .field input[type="date"],.field input[type="time"]{
+      font-family:'Inter',sans-serif;font-style:normal;font-size:.95rem;
+      color-scheme:dark;cursor:pointer}
+    .field input[type="date"]::-webkit-calendar-picker-indicator,
+    .field input[type="time"]::-webkit-calendar-picker-indicator{
+      filter:invert(75%) sepia(40%) saturate(400%) hue-rotate(355deg) brightness(105%);
+      cursor:pointer;opacity:.85}
+    .full{grid-column:span 2}
+
+    /* BUTTON */
+    .btn{width:100%;padding:.9rem;border:none;border-radius:12px;cursor:pointer;
+      font-family:'Inter',sans-serif;font-size:.9rem;font-weight:600;letter-spacing:.09em;
+      text-transform:uppercase;background:linear-gradient(90deg,var(--violet) 0%,var(--violet2) 100%);
+      color:var(--white);box-shadow:0 6px 28px rgba(123,79,212,.38);
+      transition:opacity .2s,transform .15s;position:relative;overflow:hidden;margin-top:1.4rem}
+    .btn::after{content:'';position:absolute;inset:0;
+      background:linear-gradient(90deg,transparent,rgba(255,255,255,.15),transparent);
+      transform:translateX(-100%);transition:transform .5s}
+    .btn:hover::after{transform:translateX(100%)}
+    .btn:hover{opacity:.93;transform:translateY(-1px)}
+    .btn:active{transform:scale(.98)}
+    .btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+
+    .btn-gold{background:linear-gradient(90deg,var(--gold) 0%,var(--gold2) 100%);
+      box-shadow:0 6px 28px rgba(201,168,76,.35);color:#1a0e00}
+
+    /* STATUS */
+    .status-wrap{display:none;align-items:center;justify-content:center;gap:.8rem;
+      padding:1rem;border-radius:12px;background:rgba(123,79,212,.12);
+      border:1px solid rgba(123,79,212,.25);margin-top:1.2rem}
+    .status-wrap.show{display:flex}
+    .spinner{width:22px;height:22px;border:2px solid rgba(255,255,255,.15);
+      border-top-color:var(--violet2);border-radius:50%;animation:spin .8s linear infinite;flex-shrink:0}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .status-txt{font-size:.82rem;color:var(--silver)}
+
+    /* RESULT */
+    .result-card{display:none}
+    .result-card.show{display:block}
+    .result-text{font-size:.85rem;line-height:1.9;color:rgba(249,246,255,.82);
+      white-space:pre-wrap;word-break:break-word;
+      max-height:420px;overflow-y:auto;padding-right:.5rem}
+    .result-text::-webkit-scrollbar{width:4px}
+    .result-text::-webkit-scrollbar-track{background:transparent}
+    .result-text::-webkit-scrollbar-thumb{background:var(--violet);border-radius:4px}
+
+    .error-box{padding:.9rem 1.1rem;border-radius:10px;background:rgba(220,60,80,.12);
+      border:1px solid rgba(220,60,80,.3);color:#ff8fab;font-size:.82rem;margin-top:1rem;display:none}
+    .error-box.show{display:block}
+
+    @media(max-width:500px){
+      .grid2{grid-template-columns:1fr}.full{grid-column:span 1}
+      .card{padding:1.5rem 1.2rem}
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+
+  <div class="header">
+    <span class="hicon">✦</span>
+    <h1>Thème Astral Premium</h1>
+    <p>Consultation astrologique professionnelle</p>
+    <div class="hrule"></div>
+  </div>
+
+  <!-- CLÉ API -->
+  <div class="card" style="margin-bottom:1.4rem">
+    <div class="sec">Configuration</div>
+    <div class="field">
+      <label for="fApiKey">Clé API Anthropic</label>
+      <input id="fApiKey" type="password" placeholder="sk-ant-api03-…"
+        style="font-family:'Inter',sans-serif;font-size:.88rem;font-style:normal;letter-spacing:.04em"/>
+    </div>
+    <p style="font-size:.7rem;color:var(--muted);margin-top:.6rem;line-height:1.6">
+      Obtenez votre clé sur <strong style="color:var(--gold)">console.anthropic.com</strong> → API Keys.
+      Elle n'est jamais stockée ni envoyée ailleurs que vers l'API Anthropic.
+    </p>
+  </div>
+
+  <!-- SAISIE -->
+  <div class="card" id="formCard">
+    <div class="sec">Informations du client</div>
+    <div class="grid2">
+      <div class="field full">
+        <label for="fNom">Nom complet</label>
+        <input id="fNom" type="text" placeholder="Prénom Nom"/>
+      </div>
+      <div class="field">
+        <label for="fDate">Date de naissance</label>
+        <input id="fDate" type="date"/>
+      </div>
+      <div class="field">
+        <label for="fHeure">Heure de naissance</label>
+        <input id="fHeure" type="time"/>
+      </div>
+      <div class="field full">
+        <label for="fLieu">Lieu de naissance</label>
+        <input id="fLieu" type="text" placeholder="Ville, Pays"/>
+      </div>
+    </div>
+    <button class="btn" id="genBtn" onclick="generer()">
+      ✦ Générer le thème astral
+    </button>
+
+    <div class="status-wrap" id="statusWrap">
+      <div class="spinner"></div>
+      <span class="status-txt" id="statusTxt">Consultation des astres en cours…</span>
+    </div>
+    <div class="error-box" id="errBox"></div>
+  </div>
+
+  <!-- RÉSULTAT -->
+  <div class="card result-card" id="resultCard">
+    <div class="sec">Thème astral généré</div>
+    <div class="result-text" id="resultText"></div>
+    <button class="btn btn-gold" style="margin-top:1.6rem" onclick="exportPDF()">
+      ⬇ Télécharger le PDF premium
+    </button>
+    <button class="btn" style="margin-top:.7rem;background:rgba(255,255,255,.06);
+      box-shadow:none;border:1px solid var(--border)" onclick="reset()">
+      ← Nouveau client
+    </button>
+  </div>
+
+</div>
+
+<script>
+const { jsPDF } = window.jspdf;
+
+let generatedText = '';
+let clientData = {};
+
+function formatDateFR(isoDate) {
+  // isoDate = "1994-01-08"
+  const mois = ['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'];
+  const [y, m, d] = isoDate.split('-');
+  return `${parseInt(d,10)} ${mois[parseInt(m,10)-1]} ${y}`;
+}
+
+function formatHeureFR(isoTime) {
+  // isoTime = "23:20"
+  return isoTime.replace(':', 'h');
+}
+
+
+async function generer() {
+  const apiKey = document.getElementById('fApiKey').value.trim();
+  const nom      = document.getElementById('fNom').value.trim();
+  const dateRaw  = document.getElementById('fDate').value;
+  const heureRaw = document.getElementById('fHeure').value;
+  const lieu     = document.getElementById('fLieu').value.trim();
+
+  if (!apiKey) {
+    showError('Veuillez entrer votre clé API Anthropic.');
+    return;
+  }
+  if (!nom || !dateRaw || !heureRaw || !lieu) {
+    showError('Veuillez remplir tous les champs avant de générer le thème.');
+    return;
+  }
+
+  clientData = { nom, date: formatDateFR(dateRaw), heure: formatHeureFR(heureRaw), lieu };
+  hideError();
+  setLoading(true);
+
+  const date = clientData.date;
+  const heure = clientData.heure;
+
+  const prompt = `Tu es un assistant expert en astrologie traditionnelle et moderne, capable de produire des thèmes astraux complets, structurés et précis à partir de données de naissance.
+
+Je suis un praticien spirituel spécialisé dans l'accompagnement des personnes à travers l'analyse de leur thème astral. Mon objectif est d'aider mes clients à mieux comprendre leur personnalité, leurs blocages, leurs forces, leur chemin de vie et leurs cycles importants.
+
+Tu dois générer une interprétation astrologique professionnelle, profonde et cohérente. La structure doit être claire, fluide et immersive — sans liste sèche ni format brut. Écris comme un consultant expérimenté qui s'adresse directement à son client, à la deuxième personne du singulier.
+
+Le thème astral doit couvrir obligatoirement ces sept sections, chacune introduite par son titre en majuscules suivi d'un saut de ligne :
+
+SIGNE SOLAIRE
+Caractère profond, comportements dominants, forces naturelles, zones d'ombre.
+
+ASCENDANT
+Masque social, première impression, comment cette personne est perçue de l'extérieur.
+
+LUNE NATALE
+Vie émotionnelle, réactions instinctives, besoins affectifs et schémas inconscients.
+
+CHEMIN DE VIE
+Tendances existentielles majeures, vocation, sens de la trajectoire de vie.
+
+BLOCAGES PSYCHOLOGIQUES ET SPIRITUELS
+Nœuds karmiques, résistances intérieures, peurs récurrentes.
+
+POTENTIEL D'ÉVOLUTION
+Ressources inexploitées, leviers de transformation personnelle et spirituelle.
+
+PÉRIODES ET CYCLES
+Phases favorables à venir, défis majeurs à traverser, recommandations temporelles.
+
+Ton : sérieux, précis, structuré, professionnel. Pas d'exagération mystique. Pas de promesses irréalistes. Ne pose aucune question à la fin. Termine l'analyse directement une fois complète.
+
+---
+Données du client :
+Nom : ${nom}
+Date de naissance : ${date}
+Heure de naissance : ${heure}
+Lieu de naissance : ${lieu}
+---
+
+Génère maintenant le thème astral complet, rédigé comme un rapport premium de consultation astrologique.`;
+
+  try {
+    const resp = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-api-key': apiKey,
+        'anthropic-version': '2023-06-01',
+        'anthropic-dangerous-direct-browser-access': 'true'
+      },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-6',
+        max_tokens: 1000,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await resp.json();
+
+    if (!resp.ok) {
+      throw new Error(data.error?.message || 'Erreur API');
+    }
+
+    generatedText = data.content.map(b => b.text || '').join('');
+    afficherResultat(generatedText);
+
+  } catch (e) {
+    showError('Erreur lors de la génération : ' + e.message);
+  } finally {
+    setLoading(false);
+  }
+}
+
+function afficherResultat(text) {
+  document.getElementById('resultText').textContent = text;
+  document.getElementById('resultCard').classList.add('show');
+  document.getElementById('resultCard').scrollIntoView({ behavior: 'smooth' });
+}
+
+function exportPDF() {
+  const doc = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait' });
+  const W = doc.internal.pageSize.getWidth();
+  const H = doc.internal.pageSize.getHeight();
+  const margin = 20;
+  const usable = W - margin * 2;
+
+  // ── Palette
+  const ink    = [14, 11, 26];
+  const violet = [123, 79, 212];
+  const gold   = [201, 168, 76];
+  const silver = [168, 160, 194];
+  const white  = [249, 246, 255];
+
+  function addBg() {
+    doc.setFillColor(...ink);
+    doc.rect(0, 0, W, H, 'F');
+    // Top violet glow
+    doc.setFillColor(123, 79, 212, 0.25);
+    for (let r = 60; r > 0; r -= 6) {
+      const alpha = (60 - r) / 60 * 0.06;
+      doc.setFillColor(123 + r, 79 + r/2, 212);
+      doc.circle(30, 20, r, 'F');
+    }
+    // Bottom gold glow
+    for (let r = 50; r > 0; r -= 5) {
+      doc.setFillColor(201, 168 + r/4, 76);
+      doc.circle(W - 25, H - 20, r, 'F');
+    }
+    // Re-cover with ink (semi-transparent effect via layering)
+    doc.setFillColor(...ink);
+    doc.setGState(doc.GState({ opacity: 0.82 }));
+    doc.rect(0, 0, W, H, 'F');
+    doc.setGState(doc.GState({ opacity: 1 }));
+  }
+
+  function goldLine(y) {
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.3);
+    doc.line(margin, y, W - margin, y);
+  }
+
+  function starRow(y) {
+    doc.setTextColor(...gold);
+    doc.setFontSize(10);
+    doc.setFont('helvetica', 'normal');
+    doc.text('* * * * * * * * * * * * * * * * * * * * * * * *', W / 2, y, { align: 'center' });
+  }
+
+  // ── PAGE 1 : Couverture
+  addBg();
+
+  // Titre principal
+  doc.setTextColor(...gold);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'bold');
+  doc.text('THEME ASTRAL PREMIUM', W / 2, 52, { align: 'center', charSpace: 3 });
+
+  doc.setTextColor(...white);
+  doc.setFontSize(28);
+  doc.setFont('helvetica', 'bold');
+  doc.text('Consultation', W / 2, 70, { align: 'center' });
+  doc.text('Astrologique', W / 2, 84, { align: 'center' });
+
+  goldLine(92);
+  goldLine(94);
+
+  // Symboles
+  doc.setTextColor(...gold);
+  doc.setFontSize(22);
+  doc.text('* * *', W / 2, 108, { align: 'center' });
+
+  // Infos client
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...silver);
+  doc.text('PREPARE POUR', W / 2, 125, { align: 'center', charSpace: 2 });
+
+  doc.setTextColor(...white);
+  doc.setFontSize(18);
+  doc.setFont('helvetica', 'bold');
+  doc.text(clientData.nom.toUpperCase(), W / 2, 136, { align: 'center' });
+
+  // Bloc infos
+  const boxY = 148;
+  doc.setFillColor(22, 14, 46);
+  doc.setDrawColor(...gold);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(margin + 10, boxY, usable - 20, 48, 3, 3, 'FD');
+
+  doc.setFontSize(8.5);
+  doc.setFont('helvetica', 'normal');
+  const infos = [
+    ['Date de naissance', clientData.date],
+    ['Heure de naissance', clientData.heure],
+    ['Lieu de naissance', clientData.lieu],
+  ];
+  infos.forEach(([label, val], i) => {
+    const iy = boxY + 11 + i * 13;
+    doc.setTextColor(...silver);
+    doc.text(label + ' :', margin + 18, iy);
+    doc.setTextColor(...white);
+    doc.setFont('helvetica', 'bold');
+    doc.text(val, margin + 18 + 44, iy);
+    doc.setFont('helvetica', 'normal');
+  });
+
+  goldLine(H - 24);
+  doc.setFontSize(7.5);
+  doc.setTextColor(...silver);
+  doc.text('Document confidentiel  —  Praticien Spirituel', W / 2, H - 17, { align: 'center', charSpace: 1 });
+
+  // ── PAGES CONTENU
+  const sections = parseSections(generatedText);
+  const sectionIcons = {
+    'SIGNE SOLAIRE': '☀',
+    'ASCENDANT': '↑',
+    'LUNE NATALE': '☽',
+    'CHEMIN DE VIE': '∞',
+    'BLOCAGES PSYCHOLOGIQUES ET SPIRITUELS': '◈',
+    'POTENTIEL D\'EVOLUTION': '✦',
+    'PERIODES ET CYCLES': '◷',
+  };
+
+  let curY = 0;
+
+  function newPage(isFirst) {
+    doc.addPage();
+    addBg();
+    // Header bande
+    doc.setFillColor(22, 14, 46);
+    doc.rect(0, 0, W, 16, 'F');
+    doc.setDrawColor(...gold);
+    doc.setLineWidth(0.3);
+    doc.line(0, 16, W, 16);
+    doc.setTextColor(...gold);
+    doc.setFontSize(6.5);
+    doc.setFont('helvetica', 'normal');
+    doc.text('THEME ASTRAL  —  ' + clientData.nom.toUpperCase(), margin, 10, { charSpace: 1 });
+    doc.text('CONFIDENTIEL', W - margin, 10, { align: 'right', charSpace: 1 });
+    return 28;
+  }
+
+  function pageNumber(n) {
+    doc.setTextColor(...silver);
+    doc.setFontSize(7);
+    doc.text('— ' + n + ' —', W / 2, H - 10, { align: 'center' });
+  }
+
+  let pageNum = 2;
+  curY = newPage();
+
+  sections.forEach((sec, idx) => {
+    const icon = sectionIcons[sec.title.toUpperCase().replace(/É/g,'E').replace(/È/g,'E').replace(/'/g,"'")] || '✦';
+
+    // Vérif place pour le titre
+    if (curY > H - 60) {
+      pageNumber(pageNum++);
+      curY = newPage();
+    }
+
+    // Titre section
+    doc.setFillColor(22, 14, 46);
+    doc.setDrawColor(...violet);
+    doc.setLineWidth(0.35);
+    doc.roundedRect(margin, curY, usable, 14, 2, 2, 'FD');
+
+    doc.setTextColor(...gold);
+    doc.setFontSize(9);
+    doc.setFont('helvetica', 'bold');
+    doc.text(icon + '  ' + sec.title.toUpperCase(), margin + 6, curY + 9.5, { charSpace: 1.5 });
+    curY += 20;
+
+    // Contenu — wrap text
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9.5);
+    doc.setTextColor(...white);
+
+    const lines = doc.splitTextToSize(sec.body, usable);
+    lines.forEach(line => {
+      if (curY > H - 22) {
+        pageNumber(pageNum++);
+        curY = newPage();
+      }
+      doc.text(line, margin, curY);
+      curY += 5.8;
+    });
+
+    curY += 8;
+
+    // Séparateur léger entre sections (sauf dernière)
+    if (idx < sections.length - 1 && curY < H - 30) {
+      doc.setDrawColor(...violet);
+      doc.setLineWidth(0.2);
+      doc.line(margin + 30, curY - 4, W - margin - 30, curY - 4);
+    }
+  });
+
+  // Dernière page : pied
+  pageNumber(pageNum);
+
+  // ── Page finale
+  doc.addPage();
+  addBg();
+
+  doc.setTextColor(...gold);
+  doc.setFontSize(20);
+  doc.setFont('helvetica', 'bold');
+  doc.text('* * *', W / 2, H / 2 - 20, { align: 'center' });
+
+  doc.setFontSize(10);
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...silver);
+  doc.text('Fin de la consultation', W / 2, H / 2, { align: 'center', charSpace: 2 });
+
+  goldLine(H / 2 + 10);
+
+  doc.setFontSize(8);
+  doc.text('Ce rapport a été généré confidentiellement pour ' + clientData.nom + '.', W / 2, H / 2 + 22, { align: 'center' });
+  doc.text('Toute reproduction est interdite sans autorisation.', W / 2, H / 2 + 30, { align: 'center' });
+
+  // Save
+  const filename = 'Theme_Astral_' + clientData.nom.replace(/\s+/g, '_') + '.pdf';
+  doc.save(filename);
+}
+
+function parseSections(text) {
+  const sectionTitles = [
+    'SIGNE SOLAIRE', 'ASCENDANT', 'LUNE NATALE',
+    'CHEMIN DE VIE', 'BLOCAGES PSYCHOLOGIQUES ET SPIRITUELS',
+    "POTENTIEL D'ÉVOLUTION", 'POTENTIEL D\'EVOLUTION',
+    'PÉRIODES ET CYCLES', 'PERIODES ET CYCLES',
+    'POTENTIEL D\'EVOLUTION PERSONNELLE ET SPIRITUELLE',
+    'BLOCAGES PSYCHOLOGIQUES'
+  ];
+
+  const lines = text.split('\n');
+  const sections = [];
+  let current = null;
+
+  lines.forEach(line => {
+    const trimmed = line.trim();
+    const upper = trimmed.toUpperCase();
+    const isTitle = sectionTitles.some(t => upper === t || upper.startsWith(t));
+
+    if (isTitle) {
+      if (current) sections.push(current);
+      current = { title: trimmed, body: '' };
+    } else if (current) {
+      current.body += (current.body ? '\n' : '') + trimmed;
+    }
+  });
+  if (current) sections.push(current);
+
+  // Fallback : si aucune section détectée, tout en un bloc
+  if (sections.length === 0) {
+    sections.push({ title: 'THÈME ASTRAL', body: text });
+  }
+
+  return sections;
+}
+
+function setLoading(on) {
+  document.getElementById('genBtn').disabled = on;
+  document.getElementById('genBtn').textContent = on ? '✦ Génération en cours…' : '✦ Générer le thème astral';
+  document.getElementById('statusWrap').classList.toggle('show', on);
+}
+
+function showError(msg) {
+  const b = document.getElementById('errBox');
+  b.textContent = msg; b.classList.add('show');
+}
+function hideError() {
+  document.getElementById('errBox').classList.remove('show');
+}
+
+function reset() {
+  document.getElementById('resultCard').classList.remove('show');
+  generatedText = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
